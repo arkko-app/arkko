@@ -166,7 +166,7 @@ export const site = {
       label: "Fill in a form",
       body: "Five short questions on one page. Best if you already know what you want to say.",
     },
-    greeting: "Hi, I’m Arkko. Which brand or business are we talking about today?",
+    greeting: "Hi, I’m Arkko. What idea would you like us to research? A rough description is enough.",
     /** One-tap replies shown under Arkko's questions in the chat. */
     quickReplies: ["Skip this one", "I’m not sure yet", "That’s everything"],
     /** Replies used when the chat runs without Claude (no API key): it asks the intake questions in order. */
