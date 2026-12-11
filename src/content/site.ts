@@ -166,14 +166,31 @@ export const site = {
       label: "Fill in a form",
       body: "Five short questions on one page. Best if you already know what you want to say.",
     },
-    greeting: "Hi, I’m Arkko. Which brand or business are we talking about today?",
+    greeting: "Hi, I’m Arkko. What idea would you like us to research? A rough description is enough.",
     /** One-tap replies shown under Arkko's questions in the chat. */
     quickReplies: ["Skip this one", "I’m not sure yet", "That’s everything"],
-    /** Replies used when the chat runs without Claude (no API key): it asks the intake questions in order. */
+    /**
+     * Recorded without asking (coordinator skill, Section 5) unless the customer says otherwise.
+     * The engine (otto-engine.mjs, INTAKE_DEFAULTS) matches these exact texts to label them as defaults: change both together.
+     */
+    defaults: {
+      brand: "New brand (not named yet)",
+      goal: "Find out whether this idea is worth developing and what would make it stronger.",
+    },
+    /** The chat's core questions after the idea (coordinator skill, Section 5), in order. */
+    questions: [
+      { id: "audience", ask: "Who is it for, and when would they have it?" },
+      { id: "market", ask: "Which country or region should we research?" },
+      { id: "channels", ask: "Where would you want it sold?" },
+      { id: "price", ask: "Do you have a price and pack size in mind? It’s fine if not." },
+    ],
+    /** Replies used when the chat runs without Claude (no API key): it asks the core questions in order. */
     guided: {
       acks: ["Thanks.", "Got it.", "Great.", "Noted."],
+      idea: "What idea would you like us to research? A rough description is enough.",
       required: "I do need this one to get started.",
       beforeWrapUp: "Before we wrap up, I just need one more thing.",
+      undecided: "Not decided yet",
       done: "Thanks, here’s your brief. Have a look before we continue.",
     },
   },

@@ -16,7 +16,12 @@ export interface ChatState {
   guided?: { at: number; answers: Record<string, string> };
 }
 
-const ask = (i: number) => `${intakeFields[i].label}${intakeFields[i].help ? ` ${intakeFields[i].help}` : ""}`;
+/**
+ * The chat's steps without Claude (coordinator skill, Section 5): the idea, which the greeting already asked for,
+ * then the core questions. The benefit question is left out here, as only Claude can tell whether the idea implies one.
+ */
+const steps = [{ id: "product", ask: site.intake.guided.idea }, ...site.intake.questions];
+const maxLength = (id: string) => intakeFields.find((f) => f.id === id)?.maxLength ?? 1000;
 
 /** One turn without Claude: record the answer to the current question and ask the next one. */
 function guidedTurn(chat: ChatState, message: string): ChatState {
@@ -24,30 +29,31 @@ function guidedTurn(chat: ChatState, message: string): ChatState {
   const answers = { ...g.answers };
   const copy = site.intake.guided;
   const [skip, unsure, done] = site.intake.quickReplies;
-  const field = intakeFields[g.at];
-  const missing = () => intakeFields.findIndex((f) => f.required && !answers[f.id]?.trim());
-  let at = g.at;
+  let at = Math.min(g.at, steps.length);
   let reply: string | undefined;
 
-  if (message === done) {
-    const m = missing();
-    if (m >= 0) {
-      at = m;
-      reply = `${copy.beforeWrapUp} ${ask(m)}`;
-    } else at = intakeFields.length;
+  if (at >= steps.length) {
+    // Already finished (or progress saved by an older version of the chat): show the brief again.
+  } else if (message === done) {
+    if (answers.product?.trim()) at = steps.length;
+    else {
+      at = 0;
+      reply = `${copy.beforeWrapUp} ${copy.idea}`;
+    }
   } else if (message === skip || message === unsure) {
-    if (field.required) reply = `${copy.required} ${ask(g.at)}`;
-    else answers[field.id] = "";
+    // The idea is the one answer the research cannot start without.
+    if (at === 0) reply = `${copy.required} ${copy.idea}`;
+    else answers[steps[at].id] = copy.undecided;
   } else {
-    answers[field.id] = message.slice(0, field.maxLength);
+    answers[steps[at].id] = message.slice(0, maxLength(steps[at].id));
   }
 
   if (reply === undefined) {
     // Next question nobody has answered or skipped yet.
-    while (at < intakeFields.length && answers[intakeFields[at].id] !== undefined) at++;
-    reply = at < intakeFields.length ? `${copy.acks[at % copy.acks.length]} ${ask(at)}` : copy.done;
+    while (at < steps.length && answers[steps[at].id] !== undefined) at++;
+    reply = at < steps.length ? `${copy.acks[at % copy.acks.length]} ${steps[at].ask}` : copy.done;
   }
-  const finished = at >= intakeFields.length;
+  const finished = at >= steps.length;
   return {
     history: [
       ...chat.history,
@@ -55,7 +61,9 @@ function guidedTurn(chat: ChatState, message: string): ChatState {
       { role: "assistant", content: [{ type: "text", text: reply }] },
     ],
     guided: { at, answers },
-    brief: finished ? Object.fromEntries(Object.entries(answers).filter(([, v]) => v.trim())) : undefined,
+    brief: finished
+      ? { ...site.intake.defaults, ...Object.fromEntries(Object.entries(answers).filter(([, v]) => v.trim())) }
+      : undefined,
   };
 }
 

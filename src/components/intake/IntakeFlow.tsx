@@ -454,7 +454,7 @@ export function IntakeFlow({ aiChat }: { aiChat: boolean }) {
             <div>
               <div className="eyebrow text-brand-text">Step 1 · Your brief</div>
               <h1 ref={headingRef} tabIndex={-1} className="mt-2 font-serif text-[36px] font-bold leading-tight tracking-tight text-ink outline-none sm:text-[44px]">
-                Tell Arkko what you want to grow.
+                Tell Arkko about your idea.
               </h1>
               <p className="mt-2 text-[16px] text-ink-2">Answer in your own words. You’ll check the brief before anything is sent.</p>
               <ChatBrief
