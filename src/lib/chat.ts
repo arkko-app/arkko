@@ -41,8 +41,8 @@ Filling the brief:
 - product: the idea in the user's own terms, including the benefit (stated, implied, or from question 2).
 - audience: who it is for. occasion: when they would have it.
 - market: country or region. channels: where it would be sold. price: price and pack size.
-- brand: the name only if the user gave one; otherwise "New brand (not named yet)".
-- goal: the user's own goal if they stated one; otherwise "Find out whether this idea is worth developing and what would make it stronger."
+- brand: the name only if the user gave one; otherwise exactly "${site.intake.defaults.brand}".
+- goal: the user's own goal if they stated one; otherwise exactly "${site.intake.defaults.goal}"
 - Any other field: only what the user said; otherwise an empty string.
 - Write each field in clear English, as full sentences where it helps.
 
