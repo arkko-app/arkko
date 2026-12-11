@@ -260,7 +260,7 @@ export function ChatBrief({
                 send();
               }
             }}
-            placeholder={turns.length ? "Type your answer…" : "e.g. VELA Beverages"}
+            placeholder={turns.length ? "Type your answer…" : "Describe your idea in a sentence or two…"}
             className="field-sizing-content max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-[15px] text-ink placeholder:text-muted/70 focus:outline-none"
           />
           <Button type="submit" disabled={!draft.trim() || !!live} aria-label="Send" className="size-10 shrink-0 px-0">
